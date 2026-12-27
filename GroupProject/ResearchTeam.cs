@@ -15,7 +15,7 @@ namespace GroupProject
     {
         string researchTopic;
         string orgName;
-        int registrNumber;
+        int registerNumber;
         TimeFrame researchDuration;
         List<Paper> publishList;
 
@@ -42,14 +42,14 @@ namespace GroupProject
             }
         }
 
-        public int RegistrNumber
+        public int RegisterNumber
         {
-            get => registrNumber;
+            get => registerNumber;
             set
             {
                 if (value < 0 || value > int.MaxValue)
                     throw new ArgumentOutOfRangeException();
-                registrNumber = value;
+                registerNumber = value;
             }
         }
 
@@ -75,7 +75,7 @@ namespace GroupProject
         {
             ResearchTopic = researchTopic ?? "NoInfo";
             OrgName = orgName ?? "NoName";
-            RegistrNumber = registrNumber;
+            RegisterNumber = registrNumber;
             ResearchDuration = researchDuration;
             PublishList = new List<Paper>();
         }
@@ -113,7 +113,7 @@ namespace GroupProject
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder($"Research Topic: {ResearchTopic} ({ResearchDuration})");
-            sb.Append($"\nOrganization name: {OrgName} | {RegistrNumber}");
+            sb.Append($"\nOrganization name: {OrgName} | id: {RegisterNumber}");
 
             sb.Append("\nList of publications: ");
             if (PublishList == null || PublishList.Count == 0)
@@ -129,7 +129,7 @@ namespace GroupProject
 
         public virtual string ToShortString()
         {
-            return $"Research Topic: {ResearchTopic} ({ResearchDuration})\nOrganization name: {OrgName} | {RegistrNumber}";
+            return $"Research Topic: {ResearchTopic} ({ResearchDuration})\nOrganization name: {OrgName} | {RegisterNumber}";
         }
     }
 }
