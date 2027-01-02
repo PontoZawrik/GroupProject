@@ -11,11 +11,9 @@ namespace GroupProject
         Long
     }
 
-    internal class ResearchTeam
+    internal class ResearchTeam : Team, INameAndCopy
     {
         string researchTopic;
-        string orgName;
-        int registerNumber;
         TimeFrame researchDuration;
         List<Paper> publishList;
 
@@ -28,28 +26,6 @@ namespace GroupProject
                 if (value == null)
                     throw new ArgumentNullException();
                 researchTopic = value;
-            }
-        }
-
-        public string OrgName
-        {
-            get => orgName;
-            set
-            {
-                if (value == null)
-                    throw new ArgumentNullException();
-                orgName = value;
-            }
-        }
-
-        public int RegisterNumber
-        {
-            get => registerNumber;
-            set
-            {
-                if (value < 0 || value > int.MaxValue)
-                    throw new ArgumentOutOfRangeException();
-                registerNumber = value;
             }
         }
 
@@ -71,16 +47,14 @@ namespace GroupProject
         }
 
 
-        public ResearchTeam(string? researchTopic, string? orgName, int registrNumber, TimeFrame researchDuration)
+        public ResearchTeam(string? researchTopic, string? orgName, int registrNumber, TimeFrame researchDuration) : base(orgName, registrNumber)
         {
             ResearchTopic = researchTopic ?? "NoInfo";
-            OrgName = orgName ?? "NoName";
-            RegisterNumber = registrNumber;
             ResearchDuration = researchDuration;
             PublishList = new List<Paper>();
         }
 
-        public ResearchTeam() : this("NoInfo", "NoName", 0, TimeFrame.Long) { }
+        public ResearchTeam() : this("NoInfo", "NoName", 1, TimeFrame.Long) { }
 
 
         public Paper? LatestPaper
@@ -105,6 +79,35 @@ namespace GroupProject
             get => timeFrame == this.ResearchDuration;
         }
 
+        public Team Team
+        {
+            get => new Team(OrgName, RegisterNumber);
+            set
+            {
+                if (!(value is Team))
+                    throw new ArgumentException();
+
+                OrgName = value.OrgName;
+                RegisterNumber = value.RegisterNumber;
+            }
+        }
+
+        public List<Paper> this[int years]
+        {
+            get
+            {
+                List<Paper> list = new List<Paper>();
+                foreach (Paper p in PublishList)
+                {
+                    int currentYear = DateTime.Today.Year;
+                    if (currentYear - p.Date.Year <= years)
+                        list.Add(p);
+                }
+                return list;
+            }
+        }
+
+
         public void AddPapers(params Paper[] papers)
         {
             PublishList.AddRange(papers);
@@ -113,7 +116,7 @@ namespace GroupProject
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder($"Research Topic: {ResearchTopic} ({ResearchDuration})");
-            sb.Append($"\nOrganization name: {OrgName} | id: {RegisterNumber}");
+            sb.Append($"\n{base.ToString()}");
 
             sb.Append("\nList of publications: ");
             if (PublishList == null || PublishList.Count == 0)
@@ -130,6 +133,22 @@ namespace GroupProject
         public virtual string ToShortString()
         {
             return $"Research Topic: {ResearchTopic} ({ResearchDuration})\nOrganization name: {OrgName} | {RegisterNumber}";
+        }
+
+        // Поля и методы для работы с массивом Person'ов не добавлялись, т.к. они уже частично встроены в класс Paper,
+        // а если это требуется для получения только авторов проекта, то разумнее сделать это при помощи "вычисляемого" свойства
+
+        public override object DeepCopy()
+        {
+            ResearchTeam copy = MemberwiseClone() as ResearchTeam; // отвечает за перенос значимых полей
+            copy.PublishList = new List<Paper>();
+
+            foreach (Paper p in PublishList)
+            {
+                copy.PublishList.Add(p.DeepCopy() as Paper);
+            }
+
+            return copy;
         }
     }
 }

@@ -45,5 +45,12 @@ namespace GroupProject
         {
             return $"{Name} {Surname}";
         }
+
+
+        // ПЕРЕПИСАТЬ МЕТОД! (ВРЕМЕННАЯ ЗАГЛУШКА)
+        public object DeepCopy()
+        {
+            return new Person();
+        }
     }
 }

@@ -24,5 +24,10 @@ namespace GroupProject
         {
             return $"Title: {Title}\nAuthor: {Author}\nPublication date: {Date.ToString("dd.MM.yyyy")}";
         }
+
+        public object DeepCopy()
+        {
+            return new Paper(Title, Author.DeepCopy() as Person, Date);
+        }
     }
 }
